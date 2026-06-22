@@ -1,6 +1,7 @@
 package com.bookmystay.main;
 
 import com.bookmystay.service.InventoryService;
+import com.bookmystay.service.SearchService;
 import com.bookmystay.util.InputHelper;
 
 /**
@@ -12,10 +13,12 @@ import com.bookmystay.util.InputHelper;
 public class BookMyStayApp {
 
     private final InventoryService inventoryService;
+    private final SearchService searchService;
     private final InputHelper input;
 
     public BookMyStayApp() {
         this.inventoryService = new InventoryService();
+        this.searchService = new SearchService(inventoryService);
         this.input = new InputHelper();
     }
 
@@ -41,6 +44,8 @@ public class BookMyStayApp {
         System.out.println("2. Add Room Type");
         System.out.println("3. Update Room Count");
         System.out.println("4. Update Room Price");
+        System.out.println("5. Search Available Rooms");
+        System.out.println("6. Search by Room Type");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
         return input.readInt("Enter your choice: ");
@@ -71,6 +76,14 @@ public class BookMyStayApp {
 
                 case 4:
                     handleUpdateRoomPrice();
+                    break;
+
+                case 5:
+                    searchService.displayAvailableRooms();
+                    break;
+
+                case 6:
+                    handleSearchByType();
                     break;
 
                 case 0:
@@ -117,6 +130,14 @@ public class BookMyStayApp {
         double newPrice = input.readDouble("Enter new price per night (Rs.): ");
         inventoryService.updateRoomPrice(type, newPrice);
         System.out.println();
+    }
+
+    /**
+     * Handles searching for a specific room type.
+     */
+    private void handleSearchByType() {
+        String type = input.readString("Enter room type to search: ");
+        searchService.searchByType(type);
     }
 
     public static void main(String[] args) {
