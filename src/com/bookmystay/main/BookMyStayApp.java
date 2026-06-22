@@ -1,5 +1,7 @@
 package com.bookmystay.main;
 
+import com.bookmystay.model.Reservation;
+import com.bookmystay.service.BookingQueueService;
 import com.bookmystay.service.InventoryService;
 import com.bookmystay.service.SearchService;
 import com.bookmystay.util.InputHelper;
@@ -14,11 +16,13 @@ public class BookMyStayApp {
 
     private final InventoryService inventoryService;
     private final SearchService searchService;
+    private final BookingQueueService bookingQueueService;
     private final InputHelper input;
 
     public BookMyStayApp() {
         this.inventoryService = new InventoryService();
         this.searchService = new SearchService(inventoryService);
+        this.bookingQueueService = new BookingQueueService();
         this.input = new InputHelper();
     }
 
@@ -46,6 +50,8 @@ public class BookMyStayApp {
         System.out.println("4. Update Room Price");
         System.out.println("5. Search Available Rooms");
         System.out.println("6. Search by Room Type");
+        System.out.println("7. Request Booking");
+        System.out.println("8. View Booking Queue");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
         return input.readInt("Enter your choice: ");
@@ -84,6 +90,14 @@ public class BookMyStayApp {
 
                 case 6:
                     handleSearchByType();
+                    break;
+
+                case 7:
+                    handleRequestBooking();
+                    break;
+
+                case 8:
+                    bookingQueueService.displayQueue();
                     break;
 
                 case 0:
@@ -138,6 +152,24 @@ public class BookMyStayApp {
     private void handleSearchByType() {
         String type = input.readString("Enter room type to search: ");
         searchService.searchByType(type);
+    }
+
+    /**
+     * Handles a new booking request — validates availability then enqueues.
+     */
+    private void handleRequestBooking() {
+        searchService.displayAvailableRooms();
+        String roomType = input.readString("Enter room type to book: ");
+
+        if (!searchService.isRoomAvailable(roomType)) {
+            System.out.println("Sorry, '" + roomType + "' rooms are not available.\n");
+            return;
+        }
+
+        String guestName = input.readString("Enter guest name: ");
+        Reservation reservation = new Reservation(guestName, roomType);
+        bookingQueueService.enqueueBooking(reservation);
+        System.out.println();
     }
 
     public static void main(String[] args) {
