@@ -3,6 +3,7 @@ package com.bookmystay.main;
 import com.bookmystay.model.Reservation;
 import com.bookmystay.service.BookingQueueService;
 import com.bookmystay.service.InventoryService;
+import com.bookmystay.service.ReservationService;
 import com.bookmystay.service.SearchService;
 import com.bookmystay.util.InputHelper;
 
@@ -17,12 +18,14 @@ public class BookMyStayApp {
     private final InventoryService inventoryService;
     private final SearchService searchService;
     private final BookingQueueService bookingQueueService;
+    private final ReservationService reservationService;
     private final InputHelper input;
 
     public BookMyStayApp() {
         this.inventoryService = new InventoryService();
         this.searchService = new SearchService(inventoryService);
         this.bookingQueueService = new BookingQueueService();
+        this.reservationService = new ReservationService(inventoryService, bookingQueueService);
         this.input = new InputHelper();
     }
 
@@ -52,6 +55,8 @@ public class BookMyStayApp {
         System.out.println("6. Search by Room Type");
         System.out.println("7. Request Booking");
         System.out.println("8. View Booking Queue");
+        System.out.println("9. Confirm Next Booking");
+        System.out.println("10. View Allocated Rooms");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
         return input.readInt("Enter your choice: ");
@@ -98,6 +103,14 @@ public class BookMyStayApp {
 
                 case 8:
                     bookingQueueService.displayQueue();
+                    break;
+
+                case 9:
+                    reservationService.confirmNextReservation();
+                    break;
+
+                case 10:
+                    reservationService.displayAllocatedRooms();
                     break;
 
                 case 0:
