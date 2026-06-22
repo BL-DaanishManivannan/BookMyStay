@@ -2,6 +2,7 @@ package com.bookmystay.main;
 
 import com.bookmystay.model.Reservation;
 import com.bookmystay.service.AddOnService;
+import com.bookmystay.service.BookingHistoryService;
 import com.bookmystay.service.BookingQueueService;
 import com.bookmystay.service.InventoryService;
 import com.bookmystay.service.ReservationService;
@@ -21,6 +22,7 @@ public class BookMyStayApp {
     private final BookingQueueService bookingQueueService;
     private final ReservationService reservationService;
     private final AddOnService addOnService;
+    private final BookingHistoryService bookingHistoryService;
     private final InputHelper input;
 
     public BookMyStayApp() {
@@ -29,6 +31,7 @@ public class BookMyStayApp {
         this.bookingQueueService = new BookingQueueService();
         this.reservationService = new ReservationService(inventoryService, bookingQueueService);
         this.addOnService = new AddOnService();
+        this.bookingHistoryService = new BookingHistoryService(inventoryService);
         this.input = new InputHelper();
     }
 
@@ -62,6 +65,9 @@ public class BookMyStayApp {
         System.out.println("10. View Allocated Rooms");
         System.out.println("11. Add Services to Reservation");
         System.out.println("12. View Reservation Services");
+        System.out.println("13. View Booking History");
+        System.out.println("14. Cancel Reservation");
+        System.out.println("15. Generate Report");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
         return input.readInt("Enter your choice: ");
@@ -111,7 +117,7 @@ public class BookMyStayApp {
                     break;
 
                 case 9:
-                    reservationService.confirmNextReservation();
+                    handleConfirmBooking();
                     break;
 
                 case 10:
@@ -124,6 +130,18 @@ public class BookMyStayApp {
 
                 case 12:
                     handleViewServices();
+                    break;
+
+                case 13:
+                    bookingHistoryService.displayHistory();
+                    break;
+
+                case 14:
+                    handleCancelReservation();
+                    break;
+
+                case 15:
+                    bookingHistoryService.generateReport();
                     break;
 
                 case 0:
@@ -224,6 +242,25 @@ public class BookMyStayApp {
     private void handleViewServices() {
         String reservationId = input.readString("Enter reservation ID (e.g., RES-1): ");
         addOnService.displayServicesForReservation(reservationId);
+    }
+
+    /**
+     * Handles confirming the next booking and recording it in history.
+     */
+    private void handleConfirmBooking() {
+        Reservation confirmed = reservationService.confirmNextReservation();
+        if (confirmed != null) {
+            bookingHistoryService.addToHistory(confirmed);
+        }
+    }
+
+    /**
+     * Handles cancelling a reservation.
+     */
+    private void handleCancelReservation() {
+        bookingHistoryService.displayHistory();
+        String reservationId = input.readString("Enter reservation ID to cancel: ");
+        bookingHistoryService.cancelReservation(reservationId);
     }
 
     public static void main(String[] args) {
