@@ -1,25 +1,126 @@
 package com.bookmystay.main;
 
+import com.bookmystay.service.InventoryService;
+import com.bookmystay.util.InputHelper;
+
 /**
  * BookMyStay - Hotel Booking Management System
  * 
- * A hotel booking app that lets guests search and reserve rooms/services
- * on a first-come, first-served basis. Manages live inventory, enforces
- * availability, processes bookings, and tracks add-on services.
- * 
- * @author Daanish
+ * Main entry point that creates service objects, invokes methods,
+ * and displays output. Business logic resides in service classes.
  */
 public class BookMyStayApp {
 
-    public static void main(String[] args) {
+    private final InventoryService inventoryService;
+    private final InputHelper input;
+
+    public BookMyStayApp() {
+        this.inventoryService = new InventoryService();
+        this.input = new InputHelper();
+    }
+
+    /**
+     * Displays the welcome banner.
+     */
+    private void displayWelcome() {
         System.out.println("==============================================");
         System.out.println("       Welcome to BookMyStay App");
         System.out.println("   Hotel Booking Management System");
         System.out.println("==============================================");
         System.out.println();
-        System.out.println("Your one-stop solution for seamless hotel");
-        System.out.println("room booking and service management.");
+    }
+
+    /**
+     * Displays the main menu and returns user choice.
+     *
+     * @return the user's menu selection
+     */
+    private int showMainMenu() {
+        System.out.println("---------- MAIN MENU ----------");
+        System.out.println("1. View Room Inventory");
+        System.out.println("2. Add Room Type");
+        System.out.println("3. Update Room Count");
+        System.out.println("4. Update Room Price");
+        System.out.println("0. Exit");
+        System.out.println("--------------------------------");
+        return input.readInt("Enter your choice: ");
+    }
+
+    /**
+     * Runs the main application loop.
+     */
+    public void run() {
+        displayWelcome();
+
+        boolean running = true;
+        while (running) {
+            int choice = showMainMenu();
+
+            switch (choice) {
+                case 1:
+                    inventoryService.displayInventory();
+                    break;
+
+                case 2:
+                    handleAddRoomType();
+                    break;
+
+                case 3:
+                    handleUpdateRoomCount();
+                    break;
+
+                case 4:
+                    handleUpdateRoomPrice();
+                    break;
+
+                case 0:
+                    System.out.println("\nThank you for using BookMyStay. Goodbye!");
+                    running = false;
+                    break;
+
+                default:
+                    System.out.println("Invalid choice. Please try again.\n");
+            }
+        }
+
+        input.close();
+    }
+
+    /**
+     * Handles adding a new room type via user input.
+     */
+    private void handleAddRoomType() {
+        String type = input.readString("Enter room type name: ");
+        double price = input.readDouble("Enter price per night (Rs.): ");
+        int count = input.readInt("Enter number of rooms: ");
+        inventoryService.addRoomType(type, price, count);
         System.out.println();
-        System.out.println("==============================================");
+    }
+
+    /**
+     * Handles updating room count via user input.
+     */
+    private void handleUpdateRoomCount() {
+        inventoryService.displayInventory();
+        String type = input.readString("Enter room type to update: ");
+        int newCount = input.readInt("Enter new room count: ");
+        inventoryService.updateRoomCount(type, newCount);
+        System.out.println();
+    }
+
+    /**
+     * Handles updating room price via user input.
+     */
+    private void handleUpdateRoomPrice() {
+        inventoryService.displayInventory();
+        String type = input.readString("Enter room type to update: ");
+        double newPrice = input.readDouble("Enter new price per night (Rs.): ");
+        inventoryService.updateRoomPrice(type, newPrice);
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        BookMyStayApp app = new BookMyStayApp();
+        app.run();
     }
 }
