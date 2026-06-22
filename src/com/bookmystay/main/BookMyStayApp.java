@@ -1,6 +1,7 @@
 package com.bookmystay.main;
 
 import com.bookmystay.model.Reservation;
+import com.bookmystay.service.AddOnService;
 import com.bookmystay.service.BookingQueueService;
 import com.bookmystay.service.InventoryService;
 import com.bookmystay.service.ReservationService;
@@ -19,6 +20,7 @@ public class BookMyStayApp {
     private final SearchService searchService;
     private final BookingQueueService bookingQueueService;
     private final ReservationService reservationService;
+    private final AddOnService addOnService;
     private final InputHelper input;
 
     public BookMyStayApp() {
@@ -26,6 +28,7 @@ public class BookMyStayApp {
         this.searchService = new SearchService(inventoryService);
         this.bookingQueueService = new BookingQueueService();
         this.reservationService = new ReservationService(inventoryService, bookingQueueService);
+        this.addOnService = new AddOnService();
         this.input = new InputHelper();
     }
 
@@ -57,6 +60,8 @@ public class BookMyStayApp {
         System.out.println("8. View Booking Queue");
         System.out.println("9. Confirm Next Booking");
         System.out.println("10. View Allocated Rooms");
+        System.out.println("11. Add Services to Reservation");
+        System.out.println("12. View Reservation Services");
         System.out.println("0. Exit");
         System.out.println("--------------------------------");
         return input.readInt("Enter your choice: ");
@@ -111,6 +116,14 @@ public class BookMyStayApp {
 
                 case 10:
                     reservationService.displayAllocatedRooms();
+                    break;
+
+                case 11:
+                    handleAddServices();
+                    break;
+
+                case 12:
+                    handleViewServices();
                     break;
 
                 case 0:
@@ -183,6 +196,34 @@ public class BookMyStayApp {
         Reservation reservation = new Reservation(guestName, roomType);
         bookingQueueService.enqueueBooking(reservation);
         System.out.println();
+    }
+
+    /**
+     * Handles adding add-on services to a confirmed reservation.
+     */
+    private void handleAddServices() {
+        String reservationId = input.readString("Enter reservation ID (e.g., RES-1): ");
+        addOnService.displayAvailableServices();
+
+        boolean addingMore = true;
+        while (addingMore) {
+            int serviceChoice = input.readInt("Select service number (0 to finish): ");
+            if (serviceChoice == 0) {
+                addingMore = false;
+            } else {
+                addOnService.addService(reservationId, serviceChoice);
+            }
+        }
+
+        addOnService.displayServicesForReservation(reservationId);
+    }
+
+    /**
+     * Handles viewing services attached to a reservation.
+     */
+    private void handleViewServices() {
+        String reservationId = input.readString("Enter reservation ID (e.g., RES-1): ");
+        addOnService.displayServicesForReservation(reservationId);
     }
 
     public static void main(String[] args) {
